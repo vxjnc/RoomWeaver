@@ -1,0 +1,80 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      platforms:
+        type: string
+        required: true
+      presets:
+        type: string
+        required: true
+
+jobs:
+  build:
+    name: ${{ matrix.config.id }} / ${{ matrix.preset }}
+    runs-on: ${{ matrix.config.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config: ${{ fromJSON(inputs.platforms) }}
+        preset: ${{ fromJSON(inputs.presets) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install ninja (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Install ninja (macOS, Windows)
+        if: runner.os != 'Linux'
+        uses: seanmiddleditch/gha-setup-ninja@v6
+
+      - name: Setup MSVC
+        if: matrix.config.msvc_arch != ''
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.config.msvc_arch }}
+
+      - name: Setup emscripten
+        if: matrix.config.platform == 'web'
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.62
+
+      - name: ccache
+        if: matrix.config.platform != 'windows'
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ matrix.config.id }}-${{ matrix.preset }}
+
+      - name: CPM cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/cpm
+          key: cpm-${{ hashFiles('cmake/dependencies.cmake') }}
+
+      - name: Configure
+        shell: bash
+        run: ${{ matrix.config.prefix }} cmake --preset ${{ matrix.preset }} ${{ matrix.config.cmake_args }}
+
+      - name: Build
+        shell: bash
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Check output
+        shell: bash
+        run: |
+          ls -la project/bin/${{ matrix.config.platform }}
+          test -n "$(ls -A project/bin/${{ matrix.config.platform }})"
+
+      - name: Remove Windows build leftovers
+        if: matrix.config.platform == 'windows'
+        shell: bash
+        run: find project/bin/windows -type f \( -name '*.exp' -o -name '*.lib' -o -name '*.pdb' \) -delete
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: roomweaver-${{ matrix.config.id }}-${{ matrix.preset }}
+          path: project/bin/*/**
+          if-no-files-found: error

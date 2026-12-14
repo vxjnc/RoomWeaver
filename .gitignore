@@ -1,0 +1,8 @@
+.cache/
+build/
+
+.godot/
+
+*.so
+*.dll
+*.dylib

@@ -1,0 +1,41 @@
+BasedOnStyle: LLVM
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+NamespaceIndentation: All
+FixNamespaceComments: false
+PointerAlignment: Left
+ColumnLimit: 120
+InsertBraces: true
+AccessModifierOffset: -4
+
+AllowShortEnumsOnASingleLine: true
+KeepEmptyLinesAtTheStartOfBlocks: false
+WrapNamespaceBodyWithEmptyLines: Never
+MaxEmptyLinesToKeep: 1
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterControlStatement: false
+  AfterFunction:         false
+  AfterClass:            false
+  AfterNamespace:        false
+  BeforeCatch:           true
+  BeforeElse:            true
+
+IncludeBlocks: Regroup
+IncludeCategories:
+  # The C++ Standard Library
+  - Regex:           '^<[a-z_]+>'
+    Priority:        1
+    SortPriority:    1
+  # Third-party libraries
+  - Regex:           '^<.+>'
+    Priority:        2
+    SortPriority:    2
+  # Project Files
+  - Regex:           '^".+"'
+    Priority:        3
+    SortPriority:    3
