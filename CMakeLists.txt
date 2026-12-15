@@ -36,6 +36,8 @@ target_include_directories(${CORE_TARGET} PUBLIC "${CMAKE_SOURCE_DIR}/src")
 
 target_link_libraries(${CORE_TARGET} PUBLIC
     godot-cpp
+    Clipper2
+    Boost::headers
 )
 
 if(MSVC)

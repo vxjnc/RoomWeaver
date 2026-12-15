@@ -27,10 +27,42 @@ include(${CPM_DOWNLOAD_LOCATION})
 # --- Godot ---
 CPMAddPackage(
     NAME godot-cpp
-    GITHUB_REPOSITORY godotengine/godot-cpp
-    GIT_TAG 10.0.1-stable
+    URL https://github.com/godotengine/godot-cpp/archive/refs/tags/10.0.1-stable.zip
     SYSTEM TRUE
     OPTIONS
         "GODOTCPP_API_VERSION 4.3"
         "GODOTCPP_BUILD_PROFILE ${CMAKE_SOURCE_DIR}/build_profile.json"
+)
+
+# --- Clipper2 ---
+CPMAddPackage(
+    NAME Clipper2
+    VERSION 3.0.0
+    URL https://github.com/PolyClipping/Clipper2/archive/refs/tags/Clipper2_3.0.0.zip
+    SYSTEM TRUE
+    SOURCE_SUBDIR CPP
+    OPTIONS
+        "CLIPPER2_UTILS OFF"
+        "CLIPPER2_EXAMPLES OFF"
+        "CLIPPER2_TESTS OFF"
+        "CLIPPER2_USINGZ OFF"
+        "BUILD_SHARED_LIBS OFF"
+)
+if(MSVC)
+    target_compile_options(Clipper2 PRIVATE /WX-)
+else()
+    target_compile_options(Clipper2 PRIVATE -Wno-error)
+endif()
+
+# --- Boost.Graph ---
+CPMAddPackage(
+    NAME Boost
+    VERSION 1.92.0
+    URL https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-cmake.zip
+    SYSTEM TRUE
+    EXCLUDE_FROM_ALL TRUE
+    OPTIONS
+        "BOOST_ENABLE_CMAKE ON"
+        "BOOST_SKIP_INSTALL_RULES ON"
+        "BOOST_INCLUDE_LIBRARIES graph"
 )
