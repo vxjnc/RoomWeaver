@@ -27,6 +27,8 @@ namespace rw {
 
         [[nodiscard]] RoomGeometry transform_room_geometry(RoomTransform transform) const;
 
+        [[nodiscard]] Point transform_offset(RoomTransform transform) const;
+
     private:
         std::vector<Point> outline_;
         std::vector<SocketPrefab> sockets_;
