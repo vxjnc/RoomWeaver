@@ -1,0 +1,27 @@
+[gd_resource type="RWFlow" format=3 uid="uid://3boijr1udp5d"]
+
+[sub_resource type="RWFlowNode" id="Start"]
+
+[sub_resource type="RWFlowNode" id="Normal_1"]
+id = 1
+role = 1
+
+[sub_resource type="RWFlowNode" id="Normal_2"]
+id = 2
+role = 1
+
+[sub_resource type="RWFlowNode" id="Shop"]
+id = 3
+role = 3
+
+[sub_resource type="RWFlowNode" id="Normal_3"]
+id = 4
+role = 1
+
+[sub_resource type="RWFlowNode" id="Finale"]
+id = 5
+role = 4
+
+[resource]
+nodes = Array[RWFlowNode]([SubResource("Start"), SubResource("Normal_1"), SubResource("Normal_2"), SubResource("Shop"), SubResource("Normal_3"), SubResource("Finale")])
+edges = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(2, 4), Vector2i(4, 5)])

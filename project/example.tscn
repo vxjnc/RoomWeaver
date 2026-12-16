@@ -1,6 +1,75 @@
-[gd_scene load_steps=2 format=3 uid="uid://dh0oj81pufivs"]
+[gd_scene format=3 uid="uid://dh0oj81pufivs"]
 
-[ext_resource type="Script" path="res://example.gd" id="1_jdh55"]
+[ext_resource type="Script" uid="uid://bkwk40ybs8kgm" path="res://scripts/example.gd" id="1_jdh55"]
+[ext_resource type="RWFlow" uid="uid://3boijr1udp5d" path="res://flows/flow0.tres" id="2_n51mc"]
+[ext_resource type="PackedScene" uid="uid://b8jd5o6twbyuw" path="res://rooms/start_room0.tscn" id="3_ei00m"]
+[ext_resource type="PackedScene" uid="uid://bo1fe2yqchijq" path="res://rooms/battle_room0.tscn" id="4_ugfer"]
+[ext_resource type="PackedScene" uid="uid://dpvvmehp0me5e" path="res://rooms/battle_room1.tscn" id="5_kkclv"]
+[ext_resource type="PackedScene" uid="uid://bc7h2l1rbuiv7" path="res://rooms/finale_room0.tscn" id="5_rujmf"]
+[ext_resource type="PackedScene" uid="uid://4nx7b4nhyfp3" path="res://rooms/battle_room2.tscn" id="6_mt10o"]
+[ext_resource type="PackedScene" uid="uid://0gr286rx8v8" path="res://rooms/shop_room0.tscn" id="6_ugfer"]
+[ext_resource type="PackedScene" uid="uid://xrx0we4cqf4k" path="res://rooms/battle_room3.tscn" id="7_mt10o"]
+[ext_resource type="Script" uid="uid://d4nrulpyd07ys" path="res://scripts/debug_panel.gd" id="10_hl4on"]
+[ext_resource type="Script" uid="uid://cfuva7xlmc7xj" path="res://scripts/layout_renderer.gd" id="10_v40a1"]
 
-[node name="Node" type="Node"]
+[sub_resource type="RWGeneratorConfig" id="RWGeneratorConfig_8lvy3"]
+corridor_min_length = 2
+corridor_max_length = 6
+corridor_width = 3
+room_min_distance = 2
+
+[node name="Example" type="Node2D" unique_id=896595786]
 script = ExtResource("1_jdh55")
+flow = ExtResource("2_n51mc")
+generator_config = SubResource("RWGeneratorConfig_8lvy3")
+room_scenes = Array[PackedScene]([ExtResource("3_ei00m"), ExtResource("4_ugfer"), ExtResource("5_kkclv"), ExtResource("6_mt10o"), ExtResource("7_mt10o"), ExtResource("6_ugfer"), ExtResource("5_rujmf")])
+
+[node name="Generated" type="Node2D" parent="." unique_id=1260335941]
+script = ExtResource("10_v40a1")
+metadata/_custom_type_script = "uid://cfuva7xlmc7xj"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=790084541]
+zoom = Vector2(0.8, 0.8)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=602613506]
+
+[node name="DebugPanel" type="PanelContainer" parent="CanvasLayer" unique_id=2010273254]
+offset_right = 235.0
+offset_bottom = 197.0
+script = ExtResource("10_hl4on")
+metadata/_custom_type_script = "uid://d4nrulpyd07ys"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/DebugPanel" unique_id=711010026]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=493062494]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Seed" type="Label" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=1788701630]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GenerationTime" type="Label" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=1249870151]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Iterations" type="Label" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=1716469584]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StopReason" type="Label" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=900462452]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Rooms" type="Label" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=1713210647]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Connections" type="Label" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=292016769]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Regenerate" type="Button" parent="CanvasLayer/DebugPanel/VBoxContainer" unique_id=1078297699]
+unique_name_in_owner = true
+layout_mode = 2
