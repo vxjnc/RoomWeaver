@@ -1,9 +1,13 @@
 {
     "type": "feature_profile",
     "enabled_classes": [
+        "Engine",
         "RefCounted",
         "Resource",
         "OS",
-        "PackedScene"
+        "PackedScene",
+        "Node2D",
+        "Polygon2D",
+        "Line2D"
     ]
 }
