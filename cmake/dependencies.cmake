@@ -59,13 +59,15 @@ CPMAddPackage(
     NAME Boost
     VERSION 1.92.0
     URL https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-cmake.zip
-    SYSTEM TRUE
-    EXCLUDE_FROM_ALL TRUE
-    OPTIONS
-        "BOOST_ENABLE_CMAKE ON"
-        "BOOST_SKIP_INSTALL_RULES ON"
-        "BOOST_INCLUDE_LIBRARIES graph"
+    DOWNLOAD_ONLY YES
 )
+file(GLOB _boost_includes
+    "${Boost_SOURCE_DIR}/libs/*/include"
+    "${Boost_SOURCE_DIR}/libs/numeric/*/include"
+)
+add_library(boost_headers_only INTERFACE)
+target_include_directories(boost_headers_only SYSTEM INTERFACE ${_boost_includes})
+
 
 # --- magic_enum ---
 CPMAddPackage(

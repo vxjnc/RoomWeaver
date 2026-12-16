@@ -37,10 +37,15 @@ target_include_directories(${CORE_TARGET} PUBLIC "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(${CORE_TARGET} PUBLIC
     godot-cpp
     Clipper2
-    Boost::headers
+    boost_headers_only
     glm::glm
     magic_enum::magic_enum
     UTL::include
+)
+
+target_compile_definitions(${CORE_TARGET} PUBLIC
+    GLM_ENABLE_EXPERIMENTAL
+    UTL_ASSERTION_ENABLE_SHORTCUT
 )
 
 if(MSVC)
