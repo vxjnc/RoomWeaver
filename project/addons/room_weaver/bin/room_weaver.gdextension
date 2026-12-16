@@ -5,8 +5,8 @@ compatibility_minimum = "4.3"
 reloadable = false
 
 [libraries]
-macos.single.debug = "./macos/libRoomWeaver.macos.template_debug.dylib"
-macos.single.release = "./macos/libRoomWeaver.macos.template_release.dylib"
+macos.single.debug = "./macos/libRoomWeaver.macos.template_debug.universal.dylib"
+macos.single.release = "./macos/libRoomWeaver.macos.template_release.universal.dylib"
 
 ios.arm64.single.debug = "./ios/libRoomWeaver.ios.template_debug.arm64.dylib"
 ios.arm64.single.release = "./ios/libRoomWeaver.ios.template_release.arm64.dylib"
@@ -26,5 +26,5 @@ android.x86_64.single.release = "./android/libRoomWeaver.android.template_releas
 android.arm64.single.debug = "./android/libRoomWeaver.android.template_debug.arm64.so"
 android.arm64.single.release = "./android/libRoomWeaver.android.template_release.arm64.so"
 
-web.wasm32.single.debug = "./web/libRoomWeaver.web.template_debug.wasm32.nothreads.wasm"
-web.wasm32.single.release = "./web/libRoomWeaver.web.template_release.wasm32.nothreads.wasm"
+web.wasm32.single.debug = "./web/libRoomWeaver.web.template_debug.wasm32.nothreads.so"
+web.wasm32.single.release = "./web/libRoomWeaver.web.template_release.wasm32.nothreads.so"

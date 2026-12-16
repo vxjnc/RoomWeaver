@@ -22,6 +22,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Select Xcode (iOS)
+        if: matrix.config.platform == 'ios'
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Setup iOS SDK
+        if: matrix.config.platform == 'ios'
+        shell: bash
+        run: |
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          test -d "$SDK_PATH"
+          echo "SDKROOT=$SDK_PATH" >> "$GITHUB_ENV"
+          echo "iOS SDK: $SDK_PATH"
+
       - name: Install ninja (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ninja-build
@@ -76,5 +91,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: roomweaver-${{ matrix.config.id }}-${{ matrix.preset }}
-          path: project/addons/room_weaver/bin/*/**
+          path: project/addons/room_weaver/bin/
           if-no-files-found: error
