@@ -38,6 +38,9 @@ target_link_libraries(${CORE_TARGET} PUBLIC
     godot-cpp
     Clipper2
     Boost::headers
+    glm::glm
+    magic_enum::magic_enum
+    UTL::include
 )
 
 if(MSVC)

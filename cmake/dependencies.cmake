@@ -66,3 +66,29 @@ CPMAddPackage(
         "BOOST_SKIP_INSTALL_RULES ON"
         "BOOST_INCLUDE_LIBRARIES graph"
 )
+
+# --- magic_enum ---
+CPMAddPackage(
+    NAME   magic_enum
+    URL    https://github.com/Neargye/magic_enum/archive/refs/tags/v0.10.0.zip
+    SYSTEM TRUE
+)
+
+# --- GLM ---
+CPMAddPackage(
+    NAME   GLM
+    URL    https://github.com/g-truc/glm/releases/download/1.0.3/glm-1.0.3.zip
+    SYSTEM TRUE
+    OPTIONS
+        "GLM_BUILD_LIBRARY OFF"
+        "GLM_BUILD_TESTS OFF"
+        "GLM_BUILD_INSTALL OFF"
+        "GLM_ENABLE_CXX_20 ON"
+)
+
+# --- UTL ---
+CPMAddPackage(
+    NAME   UTL
+    URL    https://github.com/DmitriBogdanov/UTL/archive/539522d56ad8f36701e709ea2fe97e05b9ca9083.zip
+    SYSTEM TRUE
+)
