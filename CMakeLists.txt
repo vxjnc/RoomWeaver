@@ -78,7 +78,7 @@ endif()
 include(gdextension)
 add_gdextension(${PROJECT_NAME}
     CORE    ${CORE_TARGET}
-    SOURCES src/extension/register_types.cpp
+    SOURCES src/godot/register_types.cpp
 )
 
 if(NOT "${CMAKE_BINARY_DIR}" STREQUAL "${CMAKE_SOURCE_DIR}/build")
