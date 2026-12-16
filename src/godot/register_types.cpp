@@ -7,6 +7,8 @@
 
 #include "godot/flow/flow.hpp"
 #include "godot/generator_config/generator_config.hpp"
+#include "godot/layout/generation_result.hpp"
+#include "godot/layout/layout.hpp"
 #include "godot/layout/placed_connection.hpp"
 #include "godot/layout/placed_room.hpp"
 #include "godot/prefab/prefab_baker.hpp"
@@ -26,10 +28,13 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
     GDREGISTER_CLASS(RWSocketPrefab)
     GDREGISTER_CLASS(RWRoomPrefab)
 
-    GDREGISTER_ABSTRACT_CLASS(RWPrefabBaker);
+    GDREGISTER_ABSTRACT_CLASS(RWPrefabBaker)
 
     GDREGISTER_CLASS(RWPlacedRoom)
     GDREGISTER_CLASS(RWPlacedConnection)
+
+    GDREGISTER_CLASS(RWLayout)
+    GDREGISTER_CLASS(RWGenerationResult)
 }
 
 void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {
