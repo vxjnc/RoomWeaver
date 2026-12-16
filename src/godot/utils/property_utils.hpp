@@ -37,3 +37,10 @@ public:
 // Flags property shown as a checkbox list in the inspector.
 #define RW_BIND_FLAGS_PROPERTY(Class, Enum, name)                                                                      \
     RW_BIND_PROPERTY(Class, godot::Variant::INT, name, godot::PROPERTY_HINT_FLAGS, ::rw::gd::flags_hint<Enum>())
+
+// Usage for properties that are stored and shown in the inspector but not editable there (generation results).
+#define RW_READ_ONLY_USAGE (godot::PROPERTY_USAGE_DEFAULT | godot::PROPERTY_USAGE_READ_ONLY)
+
+// Read-only property without a hint. A setter still exists: it is needed for loading from .tres files.
+#define RW_BIND_READONLY_PROPERTY(Class, VariantType, name)                                                            \
+    RW_BIND_PROPERTY(Class, VariantType, name, godot::PROPERTY_HINT_NONE, "", RW_READ_ONLY_USAGE)

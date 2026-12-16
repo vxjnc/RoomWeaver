@@ -125,4 +125,5 @@ void RWRoomPrefab::_bind_methods() {
     RW_BIND_PROPERTY(RWRoomPrefab, Variant::ARRAY, outline, PROPERTY_HINT_ARRAY_TYPE, "Vector2i");
     RW_BIND_PROPERTY(RWRoomPrefab, Variant::ARRAY, sockets, PROPERTY_HINT_ARRAY_TYPE, "RWSocketPrefab");
     RW_BIND_PROPERTY(RWRoomPrefab, Variant::OBJECT, scene, PROPERTY_HINT_RESOURCE_TYPE, "PackedScene");
+    RW_BIND_PROPERTY(RWRoomPrefab, Variant::FLOAT, cell_size, PROPERTY_HINT_RANGE, "0.001,1000,0.001,or_greater");
 }

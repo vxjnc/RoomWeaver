@@ -108,6 +108,7 @@ namespace {
         prefab->set_role(contents.info->get_role());
         prefab->set_support_transformations(contents.info->get_support_transformations());
         prefab->set_scene(scene);
+        prefab->set_cell_size(cell_size);
 
         // Outline
         Transform2D outline_transform;

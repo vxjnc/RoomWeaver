@@ -42,6 +42,13 @@ public:
     // The scene this prefab was baked from; the user instantiates it for each placed room.
     RW_ACCESSORS(godot::Ref<godot::PackedScene>, scene)
 
+    // Size of one grid cell in scene units. Set by the baker; the layout uses it to place the scene.
+    double get_cell_size() const { return cell_size_; }
+    void set_cell_size(double value) {
+        cell_size_ = value;
+        emit_changed();
+    }
+
     // Validates the prefab and builds the core one. Reports errors and returns nullopt if it is invalid.
     [[nodiscard]] std::optional<rw::RoomPrefab> to_core() const;
 
@@ -51,4 +58,5 @@ protected:
 private:
     rw::RoomRole role_{};
     rw::RoomTransform support_transformations_ = rw::ALL_TRANSFORMS;
+    double cell_size_ = 1.0;
 };
