@@ -13,18 +13,14 @@ namespace rw {
     namespace {
         using Point = RoomGeometry::Point;
 
-        // (x', y') = (a*x + b*y, d*x + e*y); index = rotation bit number.
-        constexpr std::array<std::array<int, 4>, 4> ROTATIONS_MATRICES{{
-            {1, 0, 0, 1},   // Rotate0
-            {0, -1, 1, 0},  // Rotate90
-            {-1, 0, 0, -1}, // Rotate180
-            {0, 1, -1, 0},  // Rotate270
-        }};
-
-        static_assert(std::countr_zero(std::to_underlying(RoomTransform::Rotate0)) == 0);
-        static_assert(std::countr_zero(std::to_underlying(RoomTransform::Rotate90)) == 1);
-        static_assert(std::countr_zero(std::to_underlying(RoomTransform::Rotate180)) == 2);
-        static_assert(std::countr_zero(std::to_underlying(RoomTransform::Rotate270)) == 3);
+        // The minimum corner of the outline after the transform, before normalization.
+        Point transformed_min(std::span<const Point> outline, const TransformMatrix& matrix) {
+            Point min = matrix(outline.front());
+            for (const Point& p : outline) {
+                min = glm::min(min, matrix(p));
+            }
+            return min;
+        }
     }
 
     RoomGeometry::RoomGeometry(std::vector<Point> outline, std::vector<SocketPrefab> sockets)
@@ -80,61 +76,27 @@ namespace rw {
     }
 
     RoomGeometry RoomGeometry::transform_room_geometry(RoomTransform transform) const {
-        const auto bits = std::to_underlying(transform);
-        const auto rotation = bits & std::to_underlying(ROTATIONS_MASK);
+        const TransformMatrix matrix = TransformMatrix::from(transform);
 
-        ASSERT(std::popcount(rotation) == 1, "transform must contain exactly one rotation");
-        bool valid_flags = (bits & ~(std::to_underlying(ROTATIONS_MASK) | std::to_underlying(MIRRORS_MASK))) == 0;
-        ASSERT(valid_flags, "transform contains unknown flags");
-
-        const auto [a, b, d, e] = ROTATIONS_MATRICES[std::countr_zero(rotation)];
-        const int mirror = (transform & RoomTransform::MirrorX) != RoomTransform::None ? -1 : 1;
-
-        // Reflection before the turn.
-        const auto apply = [&](Point p) {
-            const int x = p.x * mirror;
-            return Point{a * x + b * p.y, d * x + e * p.y};
-        };
+        // Normalization: the bottom-left corner of the bounding box is at (0, 0).
+        const Point offset = -transformed_min(outline_, matrix);
 
         std::vector<Point> outline;
         outline.reserve(outline_.size());
-        std::ranges::transform(outline_, std::back_inserter(outline), apply);
-
-        // Normalization: the bottom‑left corner of the bounding box is at (0, 0).
-        const Point offset = transform_offset(transform);
-        for (Point& p : outline) {
-            p += offset;
+        for (const Point& p : outline_) {
+            outline.push_back(matrix(p) + offset);
         }
 
         std::vector<SocketPrefab> sockets;
         sockets.reserve(sockets_.size());
         for (const SocketPrefab& s : sockets_) {
-            sockets.push_back({s.id, apply(s.start) + offset, apply(s.end) + offset});
+            sockets.push_back({s.id, matrix(s.start) + offset, matrix(s.end) + offset});
         }
 
         return RoomGeometry(std::move(outline), std::move(sockets));
     }
 
     RoomGeometry::Point RoomGeometry::transform_offset(RoomTransform transform) const {
-        const auto bits = std::to_underlying(transform);
-        const auto rotation = bits & std::to_underlying(ROTATIONS_MASK);
-
-        ASSERT(std::popcount(rotation) == 1, "transform must contain exactly one rotation");
-        const bool valid_flags = (bits & ~(std::to_underlying(ROTATIONS_MASK) | std::to_underlying(MIRRORS_MASK))) == 0;
-        ASSERT(valid_flags, "transform contains unknown flags");
-
-        const auto [a, b, d, e] = ROTATIONS_MATRICES[std::countr_zero(rotation)];
-        const int mirror = (transform & RoomTransform::MirrorX) != RoomTransform::None ? -1 : 1;
-
-        const auto apply = [&](Point p) {
-            const int x = p.x * mirror;
-            return Point{a * x + b * p.y, d * x + e * p.y};
-        };
-
-        Point min = apply(outline_.front());
-        for (const Point& p : outline_) {
-            min = glm::min(min, apply(p));
-        }
-        return -min;
+        return -transformed_min(outline_, TransformMatrix::from(transform));
     }
 }

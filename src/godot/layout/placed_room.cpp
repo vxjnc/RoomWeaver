@@ -3,36 +3,25 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/core/error_macros.hpp>
 
+#include "generation/models/room/transform.hpp"
 #include "godot/utils/enum_utils.hpp"
 
 using namespace godot;
 
 Transform2D RWPlacedRoom::get_node_transform() const {
-    // Same matrices as ROTATIONS_MATRICES in the core: (x', y') = (a*x + b*y, d*x + e*y).
-    int a = 1, b = 0, d = 0, e = 1;
-    switch (((rotation_degrees_ % 360) + 360) % 360) {
-    case 0:
-        break;
-    case 90:
-        a = 0, b = -1, d = 1, e = 0;
-        break;
-    case 180:
-        a = -1, b = 0, d = 0, e = -1;
-        break;
-    case 270:
-        a = 0, b = 1, d = -1, e = 0;
-        break;
-    default:
-        ERR_FAIL_V_MSG(Transform2D(),
-                       vformat("RWPlacedRoom: rotation_degrees %d is not a multiple of 90.", rotation_degrees_));
-    }
+    const int64_t degrees = ((rotation_degrees_ % 360) + 360) % 360;
+    ERR_FAIL_COND_V_MSG(degrees % 90 != 0, Transform2D(),
+                        vformat("RWPlacedRoom: rotation_degrees %d is not a multiple of 90.", rotation_degrees_));
 
-    // Mirror comes first, so it flips the first column of the rotation.
-    const double mirror = mirrored_x_ ? -1.0 : 1.0;
-    const Vector2 x_axis(a * mirror, d * mirror);
-    const Vector2 y_axis(b, e);
+    const rw::RoomTransform transform =
+        rw::ROTATIONS[degrees / 90] | (mirrored_x_ ? rw::RoomTransform::MirrorX : rw::RoomTransform::None);
 
-    return Transform2D(x_axis, y_axis, Vector2(scene_origin_) * cell_size_);
+    // The columns of the core's matrix: where the unit vectors go (mirror first, then rotation).
+    const rw::TransformMatrix matrix = rw::TransformMatrix::from(transform);
+    const glm::ivec2 x_axis = matrix.x_axis();
+    const glm::ivec2 y_axis = matrix.y_axis();
+
+    return Transform2D(Vector2(x_axis.x, x_axis.y), Vector2(y_axis.x, y_axis.y), Vector2(scene_origin_) * cell_size_);
 }
 
 PackedVector2Array RWPlacedRoom::get_socket_segment(int64_t socket_id) const {
