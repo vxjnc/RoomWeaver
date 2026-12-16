@@ -8,6 +8,7 @@
         "PackedScene",
         "Node2D",
         "Polygon2D",
-        "Line2D"
+        "Line2D",
+        "Control"
     ]
 }

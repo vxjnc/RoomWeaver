@@ -7,6 +7,7 @@
 
 #include "godot/flow/flow.hpp"
 #include "godot/generator_config/generator_config.hpp"
+#include "godot/prefab/prefab_baker.hpp"
 #include "godot/prefab/room_prefab.hpp"
 
 using namespace godot;
@@ -22,6 +23,8 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
 
     GDREGISTER_CLASS(RWSocketPrefab)
     GDREGISTER_CLASS(RWRoomPrefab)
+
+    GDREGISTER_ABSTRACT_CLASS(RWPrefabBaker);
 }
 
 void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {
