@@ -5,6 +5,7 @@
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
 
+#include "godot/flow/flow.hpp"
 #include "godot/generator_config/generator_config.hpp"
 
 using namespace godot;
@@ -14,6 +15,9 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
         return;
     }
     GDREGISTER_CLASS(RWGeneratorConfig);
+
+    GDREGISTER_CLASS(RWFlowNode)
+    GDREGISTER_CLASS(RWFlow)
 }
 
 void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {
