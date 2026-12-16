@@ -65,16 +65,16 @@ jobs:
       - name: Check output
         shell: bash
         run: |
-          ls -la project/bin/${{ matrix.config.platform }}
-          test -n "$(ls -A project/bin/${{ matrix.config.platform }})"
+          ls -la project/addons/room_weaver/bin/${{ matrix.config.platform }}
+          test -n "$(ls -A project/addons/room_weaver/bin/${{ matrix.config.platform }})"
 
       - name: Remove Windows build leftovers
         if: matrix.config.platform == 'windows'
         shell: bash
-        run: find project/bin/windows -type f \( -name '*.exp' -o -name '*.lib' -o -name '*.pdb' \) -delete
+        run: find project/addons/room_weaver/bin/windows -type f \( -name '*.exp' -o -name '*.lib' -o -name '*.pdb' \) -delete
 
       - uses: actions/upload-artifact@v7
         with:
           name: roomweaver-${{ matrix.config.id }}-${{ matrix.preset }}
-          path: project/bin/*/**
+          path: project/addons/room_weaver/bin/*/**
           if-no-files-found: error

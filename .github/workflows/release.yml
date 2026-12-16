@@ -1,3 +1,4 @@
+
 name: Release
 
 on:
@@ -33,23 +34,22 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           pattern: roomweaver-*
-          path: addons/roomweaver
+          path: project/addons/room_weaver/bin
           merge-multiple: true
 
-      - name: Add .gdextension
-        run: cp project/bin/room_weaver.gdextension addons/roomweaver/
-
       - name: Verify every library listed in .gdextension exists
-        working-directory: addons/roomweaver
+        working-directory: project/addons/room_weaver/bin
         run: |
           missing=0
           while IFS= read -r f; do
-            [ -f "$f" ] || { echo "MISSING: $f"; missing=1; }
+            [ -f "${f#./}" ] || { echo "MISSING: $f"; missing=1; }
           done < <(grep -oP '= "\K\./[^"]+' room_weaver.gdextension)
           exit $missing
 
       - name: Zip
-        run: zip -r RoomWeaver-${{ github.ref_name }}.zip addons
+        run: |
+          cd project
+          zip -r ../RoomWeaver-${GITHUB_REF_NAME}.zip addons/room_weaver
 
       - uses: actions/upload-artifact@v7
         with:

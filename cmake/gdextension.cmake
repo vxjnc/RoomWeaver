@@ -7,7 +7,7 @@ function(add_gdextension TARGET)
     get_target_property(suffix   godot-cpp GODOTCPP_SUFFIX)
     get_target_property(platform godot-cpp GODOTCPP_PLATFORM)
 
-    set(out_dir "$<1:${PROJECT_SOURCE_DIR}/project/bin/${platform}>")
+    set(out_dir "$<1:${PROJECT_SOURCE_DIR}/project/addons/room_weaver/bin/${platform}>")
     set_target_properties(${TARGET} PROPERTIES
         OUTPUT_NAME "${TARGET}${suffix}"
         LIBRARY_OUTPUT_DIRECTORY "${out_dir}"
