@@ -3,7 +3,7 @@ function(add_gdextension TARGET)
 
     set(gdextension_target "${TARGET}")
 
-    add_library(${gdextension_target} STATIC ${ARG_SOURCES})
+    add_library(${gdextension_target} SHARED ${ARG_SOURCES})
     target_link_libraries(${gdextension_target} PRIVATE ${ARG_CORE} godot-cpp)
 
     get_target_property(suffix   godot-cpp GODOTCPP_SUFFIX)

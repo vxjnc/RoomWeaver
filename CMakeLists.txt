@@ -80,9 +80,10 @@ endif()
 
 # --- GDExtension ---
 include(gdextension)
+file(GLOB_RECURSE GDEXTENSION_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/godot/*.cpp")
 add_gdextension(${PROJECT_NAME}
     CORE    ${CORE_TARGET}
-    SOURCES src/godot/register_types.cpp
+    SOURCES ${GDEXTENSION_SOURCES}
 )
 
 if(NOT "${CMAKE_BINARY_DIR}" STREQUAL "${CMAKE_SOURCE_DIR}/build")
