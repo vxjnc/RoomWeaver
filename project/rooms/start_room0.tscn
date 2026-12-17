@@ -12,9 +12,6 @@ height = 100
 
 [node name="StartRoom0" type="Node2D" unique_id=1291212060]
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=456752154]
-texture = SubResource("GradientTexture2D_5ww4h")
-
 [node name="RWRoomInfo" type="RWRoomInfo" parent="." unique_id=922195650]
 cell_size = 10.0
 
@@ -22,18 +19,23 @@ cell_size = 10.0
 color = Color(1, 0, 0, 0.19607843)
 polygon = PackedVector2Array(-50, -50, 50, -50, 50, 50, -50, 50)
 
-[node name="RWSocketTop" type="RWRoomSocket" parent="." unique_id=1743582673]
+[node name="Sockets" type="Node2D" parent="." unique_id=1506275093]
+
+[node name="RWSocketTop" type="RWRoomSocket" parent="Sockets" unique_id=1743582673]
 points = PackedVector2Array(-40, -50, 40, -50)
 width = 1.0
 
-[node name="RWSocketRight" type="RWRoomSocket" parent="." unique_id=1328308051]
+[node name="RWSocketRight" type="RWRoomSocket" parent="Sockets" unique_id=1328308051]
 points = PackedVector2Array(50, -40, 50, 40)
 width = 1.0
 
-[node name="RWSocketBottom" type="RWRoomSocket" parent="." unique_id=531216076]
+[node name="RWSocketBottom" type="RWRoomSocket" parent="Sockets" unique_id=531216076]
 points = PackedVector2Array(40, 50, -40, 50)
 width = 1.0
 
-[node name="RWSocketLeft" type="RWRoomSocket" parent="." unique_id=388018141]
+[node name="RWSocketLeft" type="RWRoomSocket" parent="Sockets" unique_id=388018141]
 points = PackedVector2Array(-50, 40, -50, -40)
 width = 1.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=456752154]
+texture = SubResource("GradientTexture2D_5ww4h")

@@ -17,6 +17,64 @@ height = 100
 
 [node name="BattleRoom3" type="Node2D" unique_id=1291212060]
 
+[node name="RWRoomInfo" type="RWRoomInfo" parent="." unique_id=922195650]
+role = 1
+cell_size = 10.0
+
+[node name="RWRoomOutline" type="RWRoomOutline" parent="." unique_id=2036293998]
+color = Color(1, 0, 0, 0.19607843)
+polygon = PackedVector2Array(-150, -50, -50, -50, -50, -150, 50, -150, 50, -50, 150, -50, 150, 50, 50, 50, 50, 150, -50, 150, -50, 50, -150, 50)
+
+[node name="Sockets" type="Node2D" parent="." unique_id=2069490168]
+
+[node name="RWSocketTop" type="RWRoomSocket" parent="Sockets" unique_id=1743582673]
+points = PackedVector2Array(-40, -150, 40, -150)
+width = 1.0
+
+[node name="RWSocketTop2" type="RWRoomSocket" parent="Sockets" unique_id=364927779]
+points = PackedVector2Array(-140, -50, -60, -50)
+width = 1.0
+
+[node name="RWSocketTop3" type="RWRoomSocket" parent="Sockets" unique_id=940962439]
+points = PackedVector2Array(60, -50, 140, -50)
+width = 1.0
+
+[node name="RWSocketRight" type="RWRoomSocket" parent="Sockets" unique_id=1328308051]
+points = PackedVector2Array(50, -140, 50, -60)
+width = 1.0
+
+[node name="RWSocketRight2" type="RWRoomSocket" parent="Sockets" unique_id=1866481177]
+points = PackedVector2Array(150, -40, 150, 40)
+width = 1.0
+
+[node name="RWSocketRight3" type="RWRoomSocket" parent="Sockets" unique_id=771747004]
+points = PackedVector2Array(50, 60, 50, 140)
+width = 1.0
+
+[node name="RWSocketBottom" type="RWRoomSocket" parent="Sockets" unique_id=531216076]
+points = PackedVector2Array(-60, 50, -140, 50)
+width = 1.0
+
+[node name="RWSocketBottom2" type="RWRoomSocket" parent="Sockets" unique_id=782131511]
+points = PackedVector2Array(-40, 150, 40, 150)
+width = 1.0
+
+[node name="RWSocketBottom3" type="RWRoomSocket" parent="Sockets" unique_id=190166920]
+points = PackedVector2Array(60, 50, 140, 50)
+width = 1.0
+
+[node name="RWSocketLeft" type="RWRoomSocket" parent="Sockets" unique_id=388018141]
+points = PackedVector2Array(-150, 40, -150, -40)
+width = 1.0
+
+[node name="RWSocketLeft2" type="RWRoomSocket" parent="Sockets" unique_id=327842077]
+points = PackedVector2Array(-50, 140, -50, 60)
+width = 1.0
+
+[node name="RWSocketLeft3" type="RWRoomSocket" parent="Sockets" unique_id=1743907543]
+points = PackedVector2Array(-50, -60, -50, -140)
+width = 1.0
+
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=456752154]
 texture = SubResource("GradientTexture2D_5ww4h")
 
@@ -27,59 +85,3 @@ texture = SubResource("GradientTexture2D_sv13t")
 [node name="Sprite2D3" type="Sprite2D" parent="." unique_id=1683200468]
 position = Vector2(0, -100)
 texture = SubResource("GradientTexture2D_sv13t")
-
-[node name="RWRoomInfo" type="RWRoomInfo" parent="." unique_id=922195650]
-role = 1
-cell_size = 10.0
-
-[node name="RWRoomOutline" type="RWRoomOutline" parent="." unique_id=2036293998]
-color = Color(1, 0, 0, 0.19607843)
-polygon = PackedVector2Array(-150, -50, -50, -50, -50, -150, 50, -150, 50, -50, 150, -50, 150, 50, 50, 50, 50, 150, -50, 150, -50, 50, -150, 50)
-
-[node name="RWSocketTop" type="RWRoomSocket" parent="." unique_id=1743582673]
-points = PackedVector2Array(-40, -150, 40, -150)
-width = 1.0
-
-[node name="RWSocketTop2" type="RWRoomSocket" parent="." unique_id=364927779]
-points = PackedVector2Array(-140, -50, -60, -50)
-width = 1.0
-
-[node name="RWSocketTop3" type="RWRoomSocket" parent="." unique_id=940962439]
-points = PackedVector2Array(60, -50, 140, -50)
-width = 1.0
-
-[node name="RWSocketRight" type="RWRoomSocket" parent="." unique_id=1328308051]
-points = PackedVector2Array(50, -140, 50, -60)
-width = 1.0
-
-[node name="RWSocketRight2" type="RWRoomSocket" parent="." unique_id=1866481177]
-points = PackedVector2Array(150, -40, 150, 40)
-width = 1.0
-
-[node name="RWSocketRight3" type="RWRoomSocket" parent="." unique_id=771747004]
-points = PackedVector2Array(50, 60, 50, 140)
-width = 1.0
-
-[node name="RWSocketBottom" type="RWRoomSocket" parent="." unique_id=531216076]
-points = PackedVector2Array(-60, 50, -140, 50)
-width = 1.0
-
-[node name="RWSocketBottom2" type="RWRoomSocket" parent="." unique_id=782131511]
-points = PackedVector2Array(-40, 150, 40, 150)
-width = 1.0
-
-[node name="RWSocketBottom3" type="RWRoomSocket" parent="." unique_id=190166920]
-points = PackedVector2Array(60, 50, 140, 50)
-width = 1.0
-
-[node name="RWSocketLeft" type="RWRoomSocket" parent="." unique_id=388018141]
-points = PackedVector2Array(-150, 40, -150, -40)
-width = 1.0
-
-[node name="RWSocketLeft2" type="RWRoomSocket" parent="." unique_id=327842077]
-points = PackedVector2Array(-50, 140, -50, 60)
-width = 1.0
-
-[node name="RWSocketLeft3" type="RWRoomSocket" parent="." unique_id=1743907543]
-points = PackedVector2Array(-50, -60, -50, -140)
-width = 1.0
