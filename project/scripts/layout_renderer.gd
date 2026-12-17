@@ -20,15 +20,9 @@ func display_layout(layout: RWLayout, prefabs_by_id: Dictionary[int, RWRoomPrefa
     var staging := Node2D.new()
     staging.name = "CurrentLayout"
 
-    if draw_debug_geometry:
-        _draw_corridors(layout, staging)
-
     if not _instantiate_rooms(layout, prefabs_by_id, staging):
         staging.free()
         return false
-
-    if draw_debug_geometry:
-        _draw_room_outlines(layout, staging)
 
     if is_instance_valid(_current_layout):
         remove_child(_current_layout)
@@ -36,6 +30,11 @@ func display_layout(layout: RWLayout, prefabs_by_id: Dictionary[int, RWRoomPrefa
 
     _current_layout = staging
     add_child(_current_layout)
+
+    if draw_debug_geometry:
+        _draw_corridors(layout, staging)
+        _draw_room_outlines(staging)
+        _draw_room_sockets(staging)
 
     _center_camera(layout)
 
@@ -94,22 +93,14 @@ func _draw_corridors(layout: RWLayout, parent: Node2D) -> void:
         parent.add_child(polygon)
 
 
-func _draw_room_outlines(layout: RWLayout, parent: Node2D) -> void:
-    for room in layout.rooms:
-        var points := _scaled_points(room.world_outline, layout.cell_size)
+func _draw_room_outlines(parent: Node2D) -> void:
+    for outline: RWRoomOutline in parent.find_children("*", "RWRoomOutline", true, false):
+        outline.show()
 
-        if points.size() < 3:
-            continue
 
-        points.append(points[0])
-
-        var line := Line2D.new()
-        line.points = points
-        line.width = 2.0
-        line.default_color = Color(0.1, 0.9, 0.3, 1.0)
-        line.z_index = 100
-
-        parent.add_child(line)
+func _draw_room_sockets(parent: Node2D) -> void:
+    for outline: RWRoomSocket in parent.find_children("*", "RWRoomSocket", true, false):
+        outline.show()
 
 
 func _scaled_points(points: PackedVector2Array, cell_size: float) -> PackedVector2Array:

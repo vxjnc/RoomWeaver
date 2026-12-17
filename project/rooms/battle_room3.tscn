@@ -1,28 +1,13 @@
 [gd_scene format=3 uid="uid://xrx0we4cqf4k"]
 
-[sub_resource type="Gradient" id="Gradient_5ww4h"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0)
-colors = PackedColorArray(0.7, 0.7, 0.7, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_5ww4h"]
-gradient = SubResource("Gradient_5ww4h")
-width = 300
-height = 100
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_sv13t"]
-gradient = SubResource("Gradient_5ww4h")
-width = 100
-height = 100
-
 [node name="BattleRoom3" type="Node2D" unique_id=1291212060]
 
 [node name="RWRoomInfo" type="RWRoomInfo" parent="." unique_id=922195650]
 role = 1
-cell_size = 10.0
+cell_size = 5.0
 
 [node name="RWRoomOutline" type="RWRoomOutline" parent="." unique_id=2036293998]
-color = Color(1, 0, 0, 0.19607843)
+color = Color(0.7, 0.7, 0.7, 1)
 polygon = PackedVector2Array(-150, -50, -50, -50, -50, -150, 50, -150, 50, -50, 150, -50, 150, 50, 50, 50, 50, 150, -50, 150, -50, 50, -150, 50)
 
 [node name="Sockets" type="Node2D" parent="." unique_id=2069490168]
@@ -74,14 +59,3 @@ width = 1.0
 [node name="RWSocketLeft3" type="RWRoomSocket" parent="Sockets" unique_id=1743907543]
 points = PackedVector2Array(-50, -60, -50, -140)
 width = 1.0
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=456752154]
-texture = SubResource("GradientTexture2D_5ww4h")
-
-[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1305587508]
-position = Vector2(0, 100)
-texture = SubResource("GradientTexture2D_sv13t")
-
-[node name="Sprite2D3" type="Sprite2D" parent="." unique_id=1683200468]
-position = Vector2(0, -100)
-texture = SubResource("GradientTexture2D_sv13t")
