@@ -19,6 +19,15 @@ run/main_scene="uid://dh0oj81pufivs"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/unsafe_property_access=2
+gdscript/warnings/unsafe_method_access=2
+gdscript/warnings/unsafe_cast=2
+gdscript/warnings/unsafe_call_argument=2
+gdscript/warnings/unsafe_void_return=2
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/room_weaver/plugin.cfg")
