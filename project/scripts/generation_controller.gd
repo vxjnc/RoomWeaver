@@ -4,7 +4,7 @@ extends RefCounted
 var _flow: RWFlow
 var _generator: RWGenerator
 
-var prefabs_by_id: Dictionary = { }
+var prefabs_by_id: Dictionary[int, RWRoomPrefab] = { }
 var last_error: String = ""
 
 
@@ -26,7 +26,7 @@ func setup(flow: RWFlow, config: RWGeneratorConfig, room_scenes: Array[PackedSce
         last_error = "No room scenes assigned."
         return false
 
-    var prefabs = RWPrefabBaker.bake_all(room_scenes)
+    var prefabs := RWPrefabBaker.bake_all(room_scenes)
     if prefabs.is_empty():
         last_error = "Failed to bake room scenes."
         return false

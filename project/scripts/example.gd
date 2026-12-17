@@ -45,7 +45,13 @@ func _run_generation() -> void:
     _debug_panel.set_generating(_seed)
 
     var generation_data := _generation_controller.generate(_seed)
-    var result: RWGenerationResult = (generation_data.get("result") as RWGenerationResult)
+
+    var result_variant: Variant = generation_data.get("result")
+    if result_variant is not RWGenerationResult:
+        push_error("Generation result is missing or has an invalid type.")
+        return
+    var result: RWGenerationResult = result_variant
+
     var elapsed_ms: float = generation_data.get("elapsed_ms", 0.0)
     var error: String = generation_data.get("error", "")
 

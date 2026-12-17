@@ -9,6 +9,7 @@ var _button: Button
 
 func _enter_tree() -> void:
     _panel = FlowEditorPanel.new()
+    _panel.undo_redo = get_undo_redo()
     _button = add_control_to_bottom_panel(_panel, "Flow")
     _button.hide()
 

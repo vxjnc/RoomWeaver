@@ -12,7 +12,7 @@ func _ready() -> void:
     _camera = get_node_or_null(camera_path) as Camera2D
 
 
-func display_layout(layout: RWLayout, prefabs_by_id: Dictionary) -> bool:
+func display_layout(layout: RWLayout, prefabs_by_id: Dictionary[int, RWRoomPrefab]) -> bool:
     if layout == null:
         push_error("LayoutRenderer: Layout is null.")
         return false
@@ -42,9 +42,13 @@ func display_layout(layout: RWLayout, prefabs_by_id: Dictionary) -> bool:
     return true
 
 
-func _instantiate_rooms(layout: RWLayout, prefabs_by_id: Dictionary, parent: Node2D) -> bool:
+func _instantiate_rooms(
+    layout: RWLayout,
+    prefabs_by_id: Dictionary[int, RWRoomPrefab],
+    parent: Node2D,
+) -> bool:
     for placed_room in layout.rooms:
-        var prefab: RWRoomPrefab = prefabs_by_id.get(placed_room.prefab_id) as RWRoomPrefab
+        var prefab: RWRoomPrefab = prefabs_by_id.get(placed_room.prefab_id)
 
         if prefab == null:
             push_error("LayoutRenderer: Unknown prefab ID: %d" % placed_room.prefab_id)
@@ -60,7 +64,7 @@ func _instantiate_rooms(layout: RWLayout, prefabs_by_id: Dictionary, parent: Nod
             push_error("LayoutRenderer: Failed to instantiate prefab %d." % prefab.id)
             return false
 
-        var transform: Transform2D = placed_room.get_node_transform()
+        var transform := placed_room.get_node_transform()
 
         if instance is Node2D:
             var room_node := instance as Node2D

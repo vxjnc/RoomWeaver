@@ -1,27 +1,47 @@
 [gd_resource type="RWFlow" format=3 uid="uid://3boijr1udp5d"]
 
-[sub_resource type="RWFlowNode" id="Start"]
+[sub_resource type="RWFlowNode" id="RWFlowNode_5bo6v"]
 
-[sub_resource type="RWFlowNode" id="Normal_1"]
+[sub_resource type="RWFlowNode" id="RWFlowNode_ohfue"]
 id = 1
 role = 1
 
-[sub_resource type="RWFlowNode" id="Normal_2"]
+[sub_resource type="RWFlowNode" id="RWFlowNode_r8six"]
 id = 2
 role = 1
 
-[sub_resource type="RWFlowNode" id="Shop"]
+[sub_resource type="RWFlowNode" id="RWFlowNode_rt8n8"]
 id = 3
 role = 3
 
-[sub_resource type="RWFlowNode" id="Normal_3"]
+[sub_resource type="RWFlowNode" id="RWFlowNode_cxhi3"]
 id = 4
 role = 1
 
-[sub_resource type="RWFlowNode" id="Finale"]
+[sub_resource type="RWFlowNode" id="RWFlowNode_jv84o"]
 id = 5
 role = 4
 
+[sub_resource type="RWFlowNode" id="RWFlowNode_sip1l"]
+id = 6
+role = 1
+
+[sub_resource type="RWFlowNode" id="RWFlowNode_s82t5"]
+id = 7
+role = 1
+
 [resource]
-nodes = Array[RWFlowNode]([SubResource("Start"), SubResource("Normal_1"), SubResource("Normal_2"), SubResource("Shop"), SubResource("Normal_3"), SubResource("Finale")])
-edges = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(2, 4), Vector2i(4, 5)])
+nodes = Array[RWFlowNode]([SubResource("RWFlowNode_5bo6v"), SubResource("RWFlowNode_ohfue"), SubResource("RWFlowNode_r8six"), SubResource("RWFlowNode_rt8n8"), SubResource("RWFlowNode_cxhi3"), SubResource("RWFlowNode_jv84o"), SubResource("RWFlowNode_sip1l"), SubResource("RWFlowNode_s82t5")])
+edges = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(2, 4), Vector2i(4, 5), Vector2i(1, 6), Vector2i(6, 4), Vector2i(6, 7)])
+metadata/room_weaver_editor = {
+"positions": Dictionary[int, Vector2]({
+0: Vector2(840, 0),
+1: Vector2(1060, 0),
+2: Vector2(1240, 180),
+3: Vector2(1440, 340),
+4: Vector2(1440, 180),
+5: Vector2(1640, 180),
+6: Vector2(1240, 0),
+7: Vector2(1440, 0)
+})
+}

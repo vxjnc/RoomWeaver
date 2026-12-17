@@ -29,7 +29,7 @@ script = ExtResource("10_v40a1")
 metadata/_custom_type_script = "uid://cfuva7xlmc7xj"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=790084541]
-zoom = Vector2(0.8, 0.8)
+zoom = Vector2(0.7, 0.7)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=602613506]
 

@@ -32,6 +32,12 @@ class Validation:
         return messages.is_empty()
 
 
+## A deep copy of the model state, used by undo/redo.
+class Snapshot:
+    var nodes: Array[NodeData] = []
+    var edges: Array[Vector2i] = []
+
+
 var nodes: Array[NodeData] = []
 var edges: Array[Vector2i] = []
 
@@ -52,11 +58,6 @@ func load_from(flow: RWFlow) -> void:
     nodes.clear()
     edges.clear()
     load_notes.clear()
-
-    var stored_positions := { }
-    var meta: Variant = flow.get_meta(META_KEY, { })
-    if meta is Dictionary:
-        stored_positions = meta.get("positions", { })
 
     var known: Dictionary[int, bool] = { }
     var empty_nodes := 0
@@ -91,9 +92,12 @@ func load_from(flow: RWFlow) -> void:
     if duplicate_edges > 0:
         load_notes.append("Ignored %d duplicate edge(s)." % duplicate_edges)
 
+    var stored_positions := _stored_positions(flow)
     var layout := _auto_layout()
     for data in nodes:
-        data.position = stored_positions.get(data.node.id, layout[data.node.id])
+        data.position = layout[data.node.id]
+        if stored_positions.get(data.node.id) is Vector2:
+            data.position = stored_positions[data.node.id]
 
 
 func save_to(flow: RWFlow) -> void:
@@ -104,10 +108,35 @@ func save_to(flow: RWFlow) -> void:
         flow_nodes.append(data.node.duplicate() as RWFlowNode)
         positions[data.node.id] = data.position
 
+    var flow_edges: Array[Vector2i] = []
+    flow_edges.assign(edges)
+
     flow.nodes = flow_nodes
-    flow.edges = edges.duplicate()
+    flow.edges = flow_edges
     flow.set_meta(META_KEY, { "positions": positions })
     flow.emit_changed()
+
+
+func snapshot() -> Snapshot:
+    var result := Snapshot.new()
+    for data in nodes:
+        result.nodes.append(NodeData.new(data.node.duplicate() as RWFlowNode, data.position))
+    result.edges.assign(edges)
+    return result
+
+
+func restore(source: Snapshot) -> void:
+    nodes.clear()
+    for data in source.nodes:
+        nodes.append(NodeData.new(data.node.duplicate() as RWFlowNode, data.position))
+    edges.assign(source.edges)
+
+
+func has_node(id: int) -> bool:
+    for data in nodes:
+        if data.node.id == id:
+            return true
+    return false
 
 
 func has_edge(a: int, b: int) -> bool:
@@ -115,6 +144,65 @@ func has_edge(a: int, b: int) -> bool:
         if (edge.x == a and edge.y == b) or (edge.x == b and edge.y == a):
             return true
     return false
+
+
+## Adds a node with the next free id and returns that id.
+func add_node(role: int, position: Vector2) -> int:
+    var id := 0
+    for data in nodes:
+        id = maxi(id, data.node.id + 1)
+
+    var node := RWFlowNode.new()
+    node.id = id
+    node.role = role
+    nodes.append(NodeData.new(node, position))
+    return id
+
+
+## Removes the nodes and every edge that touches them. Returns false if nothing was removed.
+func remove_nodes(ids: Array[int]) -> bool:
+    var kept_nodes: Array[NodeData] = []
+    for data in nodes:
+        if not ids.has(data.node.id):
+            kept_nodes.append(data)
+    if kept_nodes.size() == nodes.size():
+        return false
+
+    var kept_edges: Array[Vector2i] = []
+    for edge in edges:
+        if not ids.has(edge.x) and not ids.has(edge.y):
+            kept_edges.append(edge)
+
+    nodes = kept_nodes
+    edges = kept_edges
+    return true
+
+
+## Returns false if the edge is a loop, a duplicate, or touches a missing node.
+func add_edge(a: int, b: int) -> bool:
+    if a == b or not has_node(a) or not has_node(b) or has_edge(a, b):
+        return false
+    edges.append(Vector2i(a, b))
+    return true
+
+
+func remove_edge(a: int, b: int) -> bool:
+    for i in edges.size():
+        var edge := edges[i]
+        if (edge.x == a and edge.y == b) or (edge.x == b and edge.y == a):
+            edges.remove_at(i)
+            return true
+    return false
+
+
+## Returns false if no position changed.
+func set_positions(positions: Dictionary[int, Vector2]) -> bool:
+    var changed := false
+    for data in nodes:
+        if positions.has(data.node.id) and positions[data.node.id] != data.position:
+            data.position = positions[data.node.id]
+            changed = true
+    return changed
 
 
 ## Rules: exactly one Start, at least one Finale, every node is connected to Start, and some Finale can be reached
@@ -141,7 +229,8 @@ func validate() -> Validation:
     if starts.size() != 1:
         return result
 
-    var reachable: Dictionary[int, int] = _depths(_adjacency(), [starts[0]])
+    var roots: Array[int] = [starts[0]]
+    var reachable: Dictionary[int, int] = _depths(_adjacency(), roots)
 
     var finale_reachable := false
     for id in finales:
@@ -169,6 +258,24 @@ static func _join_ids(ids: Array[int]) -> String:
             )
         )
     )
+
+
+## Node positions saved in the resource metadata (id -> Vector2); empty if there are none.
+static func _stored_positions(flow: RWFlow) -> Dictionary:
+    if not flow.has_meta(META_KEY):
+        return { }
+
+    var meta: Variant = flow.get_meta(META_KEY)
+    if typeof(meta) != TYPE_DICTIONARY:
+        return { }
+
+    var meta_dictionary: Dictionary = meta
+    var positions: Variant = meta_dictionary.get("positions")
+    if typeof(positions) != TYPE_DICTIONARY:
+        return { }
+
+    var result: Dictionary = positions
+    return result
 
 
 func _adjacency() -> Dictionary[int, Array]:
