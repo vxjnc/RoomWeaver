@@ -28,14 +28,13 @@ endif()
 
 # --- Core library ---
 file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
-list(FILTER CORE_SOURCES EXCLUDE REGEX "src/extension/")
+list(FILTER CORE_SOURCES EXCLUDE REGEX "src/godot/")
 set(CORE_TARGET ${PROJECT_NAME}_core)
 add_library(${CORE_TARGET} STATIC ${CORE_SOURCES})
 set_property(TARGET ${CORE_TARGET} PROPERTY POSITION_INDEPENDENT_CODE ON)
 target_include_directories(${CORE_TARGET} PUBLIC "${CMAKE_SOURCE_DIR}/src")
 
 target_link_libraries(${CORE_TARGET} PUBLIC
-    godot-cpp
     Clipper2
     boost_headers_only
     glm::glm

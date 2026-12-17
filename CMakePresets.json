@@ -33,12 +33,32 @@
     ],
     "buildPresets": [
         {
+            "name": "debug-core",
+            "configurePreset": "debug",
+            "targets": [
+                "RoomWeaver_core"
+            ]
+        },
+        {
             "name": "debug",
-            "configurePreset": "debug"
+            "configurePreset": "debug",
+            "targets": [
+                "RoomWeaver"
+            ]
+        },
+        {
+            "name": "release-core",
+            "configurePreset": "release",
+            "targets": [
+                "RoomWeaver_core"
+            ]
         },
         {
             "name": "release",
-            "configurePreset": "release"
+            "configurePreset": "release",
+            "targets": [
+                "RoomWeaver"
+            ]
         }
     ]
 }
