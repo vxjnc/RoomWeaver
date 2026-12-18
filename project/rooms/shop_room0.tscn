@@ -4,7 +4,6 @@
 
 [node name="RWRoomInfo" type="RWRoomInfo" parent="." unique_id=922195650]
 role = 3
-cell_size = 5.0
 
 [node name="RWRoomOutline" type="RWRoomOutline" parent="." unique_id=2036293998]
 color = Color(0.4, 0.65, 0.95, 1)

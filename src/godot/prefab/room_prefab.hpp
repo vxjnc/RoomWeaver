@@ -7,7 +7,7 @@
 #include <godot_cpp/classes/resource.hpp>
 #include <godot_cpp/core/object.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
-#include <godot_cpp/variant/vector2i.hpp>
+#include <godot_cpp/variant/vector2.hpp>
 
 #include "generation/models/room/prefab.hpp"
 #include "generation/models/room/room_role.hpp"
@@ -23,7 +23,8 @@ namespace rw::gd {
     };
 }
 
-// A room template: outline and sockets in room-local grid coordinates. Usually produced by RWPrefabBaker.
+// A room template: outline and sockets in the room's own coordinates, in scene units (pixels).
+// Usually produced by RWPrefabBaker.
 class RWRoomPrefab : public godot::Resource {
     GDCLASS(RWRoomPrefab, godot::Resource)
 
@@ -36,21 +37,15 @@ public:
     rw::gd::Flags<rw::RoomTransform> get_support_transformations() const { return support_transformations_; }
     void set_support_transformations(rw::gd::Flags<rw::RoomTransform> value) { support_transformations_ = value; }
 
-    RW_ACCESSORS(godot::TypedArray<godot::Vector2i>, outline)
+    RW_ACCESSORS(godot::TypedArray<godot::Vector2>, outline)
     RW_ACCESSORS(godot::TypedArray<RWSocketPrefab>, sockets)
 
     // The scene this prefab was baked from; the user instantiates it for each placed room.
     RW_ACCESSORS(godot::Ref<godot::PackedScene>, scene)
 
-    // Size of one grid cell in scene units. Set by the baker; the layout uses it to place the scene.
-    double get_cell_size() const { return cell_size_; }
-    void set_cell_size(double value) {
-        cell_size_ = value;
-        emit_changed();
-    }
-
-    // Validates the prefab and builds the core one. Reports errors and returns nullopt if it is invalid.
-    [[nodiscard]] std::optional<rw::RoomPrefab> to_core() const;
+    // Validates the prefab and builds the core one, converting points to grid cells (cell_size is in scene units).
+    // Reports errors and returns nullopt if the prefab is invalid.
+    [[nodiscard]] std::optional<rw::RoomPrefab> to_core(double cell_size) const;
 
 protected:
     static void _bind_methods();
@@ -58,5 +53,4 @@ protected:
 private:
     rw::RoomRole role_{};
     rw::RoomTransform support_transformations_ = rw::ALL_TRANSFORMS;
-    double cell_size_ = 1.0;
 };

@@ -1,7 +1,6 @@
 #include "generator.hpp"
 
 #include <bit>
-#include <cmath>
 #include <limits>
 #include <utility>
 
@@ -15,10 +14,8 @@
 using namespace godot;
 
 namespace {
-    constexpr double CELL_SIZE_TOLERANCE = 1e-9;
-
     // Underlying value of a utl strong type (the one place to adjust if the accessor differs).
-    template <typename Id> int64_t raw(const Id& id) { return static_cast<int64_t>(id.get()); }
+    template <typename Id> int64_t raw(const Id& id) { return static_cast<int64_t>(id); }
 
     // The conditions the core checks with ASSERT, plus a few that would make the search meaningless.
     bool validate_config(const rw::GeneratorConfig& config, const rw::SearchLimits& limits) {
@@ -28,7 +25,8 @@ namespace {
                             "RWGenerator: room_min_distance must not exceed corridor_min_length.");
         ERR_FAIL_COND_V_MSG(config.min_corridor_length > config.max_corridor_length, false,
                             "RWGenerator: corridor_min_length must not exceed corridor_max_length.");
-        ERR_FAIL_COND_V_MSG(config.corridor_width < 1, false, "RWGenerator: corridor_width must be at least 1.");
+        ERR_FAIL_COND_V_MSG(config.corridor_width < 1, false,
+                            "RWGenerator: corridor_width must be at least one grid cell.");
         ERR_FAIL_COND_V_MSG(config.max_tree_size < 1, false, "RWGenerator: search_max_tree_size must be at least 1.");
         ERR_FAIL_COND_V_MSG(config.max_attempts < 1, false, "RWGenerator: search_max_attempts must be at least 1.");
         ERR_FAIL_COND_V_MSG(limits.max_iterations < 1, false, "RWGenerator: limits_max_iterations must be at least 1.");
@@ -74,13 +72,17 @@ void RWGenerator::reset_cache() {
 bool RWGenerator::build_generator() {
     ERR_FAIL_COND_V_MSG(config_.is_null(), false, "RWGenerator: config is not set.");
     ERR_FAIL_COND_V_MSG(prefabs_.is_empty(), false, "RWGenerator: prefabs is empty.");
-    if (!validate_config(config_->core_config(), config_->core_limits())) {
+
+    const double cell_size = config_->get_grid_cell_size();
+    ERR_FAIL_COND_V_MSG(cell_size <= 0.0, false, "RWGenerator: grid_cell_size must be greater than zero.");
+
+    const rw::GeneratorConfig core_config = config_->to_core();
+    if (!validate_config(core_config, config_->core_limits())) {
         return false;
     }
 
     std::vector<rw::RoomPrefab> core_prefabs;
     std::unordered_map<uint32_t, size_t> index;
-    double cell_size = 1.0;
 
     core_prefabs.reserve(static_cast<size_t>(prefabs_.size()));
 
@@ -88,25 +90,17 @@ bool RWGenerator::build_generator() {
         const Ref<RWRoomPrefab> prefab = prefabs_[i];
         ERR_FAIL_COND_V_MSG(prefab.is_null(), false, vformat("RWGenerator: prefab at index %d is null.", i));
 
-        std::optional<rw::RoomPrefab> core = prefab->to_core();
+        std::optional<rw::RoomPrefab> core = prefab->to_core(cell_size);
         ERR_FAIL_COND_V_MSG(!core.has_value(), false, vformat("RWGenerator: prefab at index %d is invalid.", i));
 
         const uint32_t id = raw(core->id);
         ERR_FAIL_COND_V_MSG(!index.emplace(id, core_prefabs.size()).second, false,
                             vformat("RWGenerator: duplicate prefab id %d (index %d).", static_cast<int64_t>(id), i));
 
-        if (i == 0) {
-            cell_size = prefab->get_cell_size();
-        }
-        ERR_FAIL_COND_V_MSG(std::abs(prefab->get_cell_size() - cell_size) > CELL_SIZE_TOLERANCE, false,
-                            vformat("RWGenerator: prefab at index %d has cell_size %s, but the first prefab has %s. "
-                                    "All prefabs must use the same cell size.",
-                                    i, prefab->get_cell_size(), cell_size));
-
         core_prefabs.push_back(std::move(*core));
     }
 
-    generator_ = std::make_unique<rw::Generator>(core_prefabs, config_->core_config());
+    generator_ = std::make_unique<rw::Generator>(core_prefabs, core_config);
     core_prefabs_ = std::move(core_prefabs);
     prefab_index_ = std::move(index);
     cell_size_ = cell_size;
@@ -114,8 +108,13 @@ bool RWGenerator::build_generator() {
 }
 
 Ref<RWLayout> RWGenerator::convert_layout(const rw::Layout& layout) const {
+    // The core works in cells; the layout is handed out in scene units.
+    const auto pixels = [this](glm::ivec2 cells) {
+        return Vector2(static_cast<real_t>(cells.x), static_cast<real_t>(cells.y)) * static_cast<real_t>(cell_size_);
+    };
+
     glm::ivec2 low{std::numeric_limits<int>::max()};
-    glm::ivec2 high{std::numeric_limits<int>::lowest()};
+    glm::ivec2 high{std::numeric_limits<int>::min()};
     bool has_points = false;
     const auto extend = [&](glm::ivec2 point) {
         low = glm::min(low, point);
@@ -140,11 +139,10 @@ Ref<RWLayout> RWGenerator::convert_layout(const rw::Layout& layout) const {
         placed->set_node_id(raw(room.node_id));
         placed->set_prefab_id(raw(room.prefab_id));
         placed->set_role(*room.role);
-        placed->set_cell_size(cell_size_);
 
         const glm::ivec2 position = room.position();
         positions.emplace(raw(room.node_id), position);
-        placed->set_position(Vector2i(position.x, position.y));
+        placed->set_position(pixels(position));
 
         // The transform: mirror first, then rotate (see RoomGeometry::transform_room_geometry).
         const auto bits = std::to_underlying(room.transform);
@@ -153,28 +151,27 @@ Ref<RWLayout> RWGenerator::convert_layout(const rw::Layout& layout) const {
         placed->set_mirrored_x((bits & std::to_underlying(rw::RoomTransform::MirrorX)) != 0);
 
         // Where the origin of the prefab scene lands once the geometry is normalized and moved to `position`.
-        const glm::ivec2 offset = source.transform_offset(room.transform);
-        placed->set_scene_origin(Vector2i(position.x + offset.x, position.y + offset.y));
+        placed->set_scene_origin(pixels(position + source.transform_offset(room.transform)));
 
         PackedVector2Array outline;
         glm::ivec2 room_low{std::numeric_limits<int>::max()};
         glm::ivec2 room_high{std::numeric_limits<int>::lowest()};
         for (const glm::ivec2 point : room.world_outline()) {
-            outline.push_back(Vector2(point.x, point.y));
+            outline.push_back(pixels(point));
             room_low = glm::min(room_low, point);
             room_high = glm::max(room_high, point);
             extend(point);
         }
         placed->set_world_outline(outline);
-        placed->set_bounds(Rect2i(room_low.x, room_low.y, room_high.x - room_low.x, room_high.y - room_low.y));
+        placed->set_bounds(Rect2(pixels(room_low), pixels(room_high - room_low)));
 
         PackedInt64Array socket_ids;
         PackedVector2Array socket_points;
         for (const rw::SocketPrefab& socket : room.geometry.sockets()) {
             const auto [start, end] = room.socket_segment(socket.id);
             socket_ids.push_back(raw(socket.id));
-            socket_points.push_back(Vector2(start.x, start.y));
-            socket_points.push_back(Vector2(end.x, end.y));
+            socket_points.push_back(pixels(start));
+            socket_points.push_back(pixels(end));
         }
         placed->set_socket_ids(socket_ids);
         placed->set_socket_points(socket_points);
@@ -210,14 +207,14 @@ Ref<RWLayout> RWGenerator::convert_layout(const rw::Layout& layout) const {
         placed->set_room_b_id(raw(connection.room_b_id));
         placed->set_socket_b_id(raw(connection.socket_b_id));
         placed->set_corridor_length(connection.corridor_length);
-        placed->set_door_a_start(Vector2i(door_a.first.x, door_a.first.y));
-        placed->set_door_a_end(Vector2i(door_a.second.x, door_a.second.y));
-        placed->set_door_b_start(Vector2i(door_b.first.x, door_b.first.y));
-        placed->set_door_b_end(Vector2i(door_b.second.x, door_b.second.y));
+        placed->set_door_a_start(pixels(door_a.first));
+        placed->set_door_a_end(pixels(door_a.second));
+        placed->set_door_b_start(pixels(door_b.first));
+        placed->set_door_b_end(pixels(door_b.second));
 
         PackedVector2Array outline;
         for (const glm::ivec2 point : *connection.outline) {
-            outline.push_back(Vector2(point.x, point.y));
+            outline.push_back(pixels(point));
             extend(point);
         }
         placed->set_outline(outline);
@@ -231,7 +228,7 @@ Ref<RWLayout> RWGenerator::convert_layout(const rw::Layout& layout) const {
     result->set_connections(connections);
     result->set_cell_size(cell_size_);
     if (has_points) {
-        result->set_bounds(Rect2i(low.x, low.y, high.x - low.x, high.y - low.y));
+        result->set_bounds(Rect2(pixels(low), pixels(high - low)));
     }
     return result;
 }

@@ -43,6 +43,6 @@ void RWLayout::_bind_methods() {
     RW_BIND_PROPERTY(RWLayout, Variant::ARRAY, rooms, PROPERTY_HINT_ARRAY_TYPE, "RWPlacedRoom", RW_READ_ONLY_USAGE);
     RW_BIND_PROPERTY(RWLayout, Variant::ARRAY, connections, PROPERTY_HINT_ARRAY_TYPE, "RWPlacedConnection",
                      RW_READ_ONLY_USAGE);
-    RW_BIND_READONLY_PROPERTY(RWLayout, Variant::RECT2I, bounds);
+    RW_BIND_READONLY_PROPERTY(RWLayout, Variant::RECT2, bounds);
     RW_BIND_READONLY_PROPERTY(RWLayout, Variant::FLOAT, cell_size);
 }

@@ -4,6 +4,8 @@
 #include <godot_cpp/core/property_info.hpp>
 #include <godot_cpp/variant/variant.hpp>
 
+#include "godot/utils/enum_utils.hpp" // IWYU pragma: keep (EnumInfo<rw::RoomRole>)
+
 // Declares the member `name_` plus a trivial getter/setter pair. Use in the public section of a class.
 #define RW_ACCESSORS(Type, name)                                                                                       \
     Type get_##name() const { return name##_; }                                                                        \

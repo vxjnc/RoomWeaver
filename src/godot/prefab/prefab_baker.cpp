@@ -1,6 +1,5 @@
 #include "prefab_baker.hpp"
 
-#include <cmath>
 #include <vector>
 
 #include <godot_cpp/classes/control.hpp>
@@ -9,7 +8,6 @@
 #include <godot_cpp/variant/packed_vector2_array.hpp>
 #include <godot_cpp/variant/transform2d.hpp>
 #include <godot_cpp/variant/vector2.hpp>
-#include <godot_cpp/variant/vector2i.hpp>
 
 #include "godot/room_scene/room_info.hpp"
 #include "godot/room_scene/room_outline.hpp"
@@ -18,9 +16,6 @@
 using namespace godot;
 
 namespace {
-    // Allowed distance from a grid point, in cells, before a warning is reported.
-    constexpr double GRID_TOLERANCE = 0.001;
-
     struct SceneContents {
         RWRoomInfo* info = nullptr;
         RWRoomOutline* outline = nullptr;
@@ -65,26 +60,12 @@ namespace {
         return true;
     }
 
-    Vector2i to_cell(const Transform2D& transform, Vector2 local, double cell_size, Node* root, Node* node) {
-        const Vector2 point = transform.xform(local);
-        const double x = point.x / cell_size;
-        const double y = point.y / cell_size;
-        const double rounded_x = std::round(x);
-        const double rounded_y = std::round(y);
-
-        if (std::abs(x - rounded_x) > GRID_TOLERANCE || std::abs(y - rounded_y) > GRID_TOLERANCE) {
-            WARN_PRINT(vformat("RWPrefabBaker: a point of '%s' is off the grid (%s, %s cells); rounded to (%s, %s).",
-                               String(root->get_path_to(node)), x, y, rounded_x, rounded_y));
-        }
-
-        return Vector2i(static_cast<int32_t>(rounded_x), static_cast<int32_t>(rounded_y));
-    }
-
     struct NodeGuard {
         Node* node;
         ~NodeGuard() { memdelete(node); }
     };
 
+    // Points stay in scene units; they are put on the grid later, when the generator knows the cell size.
     Ref<RWRoomPrefab> bake_tree(Node* root, const Ref<PackedScene>& scene, int64_t id) {
         const String scene_name = scene->get_path();
 
@@ -98,17 +79,12 @@ namespace {
                             vformat("RWPrefabBaker: '%s' must contain exactly one RWRoomOutline, found %d.", scene_name,
                                     contents.outline_count));
 
-        const double cell_size = contents.info->get_cell_size();
-        ERR_FAIL_COND_V_MSG(cell_size <= 0.0, Ref<RWRoomPrefab>(),
-                            vformat("RWPrefabBaker: '%s' has cell_size <= 0.", scene_name));
-
         Ref<RWRoomPrefab> prefab;
         prefab.instantiate();
         prefab->set_id(id);
         prefab->set_role(contents.info->get_role());
         prefab->set_support_transformations(contents.info->get_support_transformations());
         prefab->set_scene(scene);
-        prefab->set_cell_size(cell_size);
 
         // Outline
         Transform2D outline_transform;
@@ -119,10 +95,9 @@ namespace {
         const PackedVector2Array polygon = contents.outline->get_polygon();
         const Vector2 outline_offset = contents.outline->get_offset();
 
-        TypedArray<Vector2i> outline;
+        TypedArray<Vector2> outline;
         for (int64_t i = 0; i < polygon.size(); ++i) {
-            outline.push_back(
-                to_cell(outline_transform, polygon[i] + outline_offset, cell_size, root, contents.outline));
+            outline.push_back(outline_transform.xform(polygon[i] + outline_offset));
         }
         prefab->set_outline(outline);
 
@@ -144,15 +119,11 @@ namespace {
             Ref<RWSocketPrefab> socket;
             socket.instantiate();
             socket->set_id(static_cast<int64_t>(i));
-            socket->set_start(to_cell(socket_transform, points[0], cell_size, root, socket_node));
-            socket->set_end(to_cell(socket_transform, points[1], cell_size, root, socket_node));
+            socket->set_start(socket_transform.xform(points[0]));
+            socket->set_end(socket_transform.xform(points[1]));
             sockets.push_back(socket);
         }
         prefab->set_sockets(sockets);
-
-        // Full validation now, so errors surface at bake time instead of generation time.
-        ERR_FAIL_COND_V_MSG(!prefab->to_core().has_value(), Ref<RWRoomPrefab>(),
-                            vformat("RWPrefabBaker: '%s' produced an invalid prefab.", scene_name));
 
         return prefab;
     }

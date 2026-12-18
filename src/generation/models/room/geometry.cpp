@@ -1,9 +1,6 @@
 #include "geometry.hpp"
 
 #include <algorithm>
-#include <array>
-#include <bit>
-#include <iterator>
 #include <utility>
 
 #include <UTL/assertion.hpp>

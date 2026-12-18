@@ -27,13 +27,6 @@ public:
         update_configuration_warnings();
     }
 
-    // Size of one grid cell in scene units (pixels). Outline and socket points are divided by it.
-    double get_cell_size() const { return cell_size_; }
-    void set_cell_size(double value) {
-        cell_size_ = value;
-        update_configuration_warnings();
-    }
-
     godot::PackedStringArray _get_configuration_warnings() const override;
 
 protected:
@@ -42,5 +35,4 @@ protected:
 private:
     rw::RoomRole role_{};
     rw::RoomTransform support_transformations_ = rw::ALL_TRANSFORMS;
-    double cell_size_ = 1.0;
 };

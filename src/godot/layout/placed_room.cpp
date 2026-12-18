@@ -21,7 +21,7 @@ Transform2D RWPlacedRoom::get_node_transform() const {
     const glm::ivec2 x_axis = matrix.x_axis();
     const glm::ivec2 y_axis = matrix.y_axis();
 
-    return Transform2D(Vector2(x_axis.x, x_axis.y), Vector2(y_axis.x, y_axis.y), Vector2(scene_origin_) * cell_size_);
+    return Transform2D(Vector2(x_axis.x, x_axis.y), Vector2(y_axis.x, y_axis.y), scene_origin_);
 }
 
 PackedVector2Array RWPlacedRoom::get_socket_segment(int64_t socket_id) const {
@@ -48,13 +48,12 @@ void RWPlacedRoom::_bind_methods() {
     RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::INT, prefab_id);
     RW_BIND_PROPERTY(RWPlacedRoom, Variant::INT, role, PROPERTY_HINT_ENUM, rw::gd::enum_hint<rw::RoomRole>(),
                      RW_READ_ONLY_USAGE);
-    RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::VECTOR2I, position);
-    RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::RECT2I, bounds);
+    RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::VECTOR2, position);
+    RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::RECT2, bounds);
     RW_BIND_PROPERTY(RWPlacedRoom, Variant::INT, rotation_degrees, PROPERTY_HINT_ENUM, "0:0,90:90,180:180,270:270",
                      RW_READ_ONLY_USAGE);
     RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::BOOL, mirrored_x);
-    RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::VECTOR2I, scene_origin);
-    RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::FLOAT, cell_size);
+    RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::VECTOR2, scene_origin);
     RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::PACKED_VECTOR2_ARRAY, world_outline);
     RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::PACKED_INT64_ARRAY, socket_ids);
     RW_BIND_READONLY_PROPERTY(RWPlacedRoom, Variant::PACKED_VECTOR2_ARRAY, socket_points);

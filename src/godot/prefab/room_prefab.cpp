@@ -1,7 +1,6 @@
 #include "room_prefab.hpp"
 
 #include <algorithm>
-#include <cstdlib>
 #include <set>
 #include <utility>
 #include <vector>
@@ -10,6 +9,7 @@
 #include <magic_enum/magic_enum.hpp>
 
 #include "godot/utils/enum_utils.hpp"
+#include "godot/utils/grid.hpp"
 
 using namespace godot;
 
@@ -35,7 +35,9 @@ namespace {
     }
 }
 
-std::optional<rw::RoomPrefab> RWRoomPrefab::to_core() const {
+std::optional<rw::RoomPrefab> RWRoomPrefab::to_core(double cell_size) const {
+    ERR_FAIL_COND_V_MSG(cell_size <= 0.0, std::nullopt,
+                        vformat("RWRoomPrefab %d: cell_size must be greater than zero.", id_));
     ERR_FAIL_COND_V_MSG(id_ < 0 || id_ > rw::gd::MAX_CORE_ID, std::nullopt,
                         vformat("RWRoomPrefab: id %d is out of range [0, %d].", id_, rw::gd::MAX_CORE_ID));
     ERR_FAIL_COND_V_MSG(!is_valid_role(role_), std::nullopt, vformat("RWRoomPrefab %d: invalid room role.", id_));
@@ -46,6 +48,15 @@ std::optional<rw::RoomPrefab> RWRoomPrefab::to_core() const {
     ERR_FAIL_COND_V_MSG((transform_bits & std::to_underlying(rw::ROTATIONS_MASK)) == 0, std::nullopt,
                         vformat("RWRoomPrefab %d: support_transformations must contain at least one rotation.", id_));
 
+    // Points are rounded to the nearest cell; a point that is not on the grid is reported.
+    const auto to_grid = [&](Vector2 point, const String& what) {
+        if (!rw::gd::on_grid(point, cell_size)) {
+            WARN_PRINT(vformat("RWRoomPrefab %d: %s (%s, %s) is off the grid (cell size %s) and was rounded.", id_,
+                               what, point.x, point.y, cell_size));
+        }
+        return rw::gd::to_cell(point, cell_size);
+    };
+
     const int64_t point_count = outline_.size();
     ERR_FAIL_COND_V_MSG(point_count < 3, std::nullopt,
                         vformat("RWRoomPrefab %d: outline needs at least 3 points, got %d.", id_, point_count));
@@ -53,8 +64,7 @@ std::optional<rw::RoomPrefab> RWRoomPrefab::to_core() const {
     std::vector<glm::ivec2> outline;
     outline.reserve(static_cast<size_t>(point_count));
     for (int64_t i = 0; i < point_count; ++i) {
-        const Vector2i point = outline_[i];
-        outline.emplace_back(point.x, point.y);
+        outline.push_back(to_grid(outline_[i], vformat("outline point %d", i)));
     }
 
     // The core supports only axis-aligned edges; this also rejects repeated consecutive points.
@@ -63,11 +73,12 @@ std::optional<rw::RoomPrefab> RWRoomPrefab::to_core() const {
         const glm::ivec2 b = outline[(i + 1) % outline.size()];
         const int64_t edge = static_cast<int64_t>(i);
 
-        ERR_FAIL_COND_V_MSG(
-            a == b, std::nullopt,
-            vformat("RWRoomPrefab %d: outline edge %d has zero length (repeated point %d, %d).", id_, edge, a.x, a.y));
+        ERR_FAIL_COND_V_MSG(a == b, std::nullopt,
+                            vformat("RWRoomPrefab %d: outline edge %d has zero length on the grid (cell %d, %d).", id_,
+                                    edge, a.x, a.y));
         ERR_FAIL_COND_V_MSG(a.x != b.x && a.y != b.y, std::nullopt,
-                            vformat("RWRoomPrefab %d: outline edge %d (%d, %d)-(%d, %d) is not horizontal or vertical.",
+                            vformat("RWRoomPrefab %d: outline edge %d (%d, %d)-(%d, %d) is not horizontal or vertical "
+                                    "on the grid.",
                                     id_, edge, a.x, a.y, b.x, b.y));
     }
 
@@ -94,16 +105,13 @@ std::optional<rw::RoomPrefab> RWRoomPrefab::to_core() const {
         ERR_FAIL_COND_V_MSG(!seen_ids.insert(socket_id).second, std::nullopt,
                             vformat("RWRoomPrefab %d: duplicate socket id %d.", id_, socket_id));
 
-        const Vector2i start = socket->get_start();
-        const Vector2i end = socket->get_end();
-        ERR_FAIL_COND_V_MSG(start == end, std::nullopt,
-                            vformat("RWRoomPrefab %d: socket %d has zero length.", id_, socket_id));
-
-        const glm::ivec2 a{start.x, start.y};
-        const glm::ivec2 b{end.x, end.y};
+        const glm::ivec2 a = to_grid(socket->get_start(), vformat("socket %d start", socket_id));
+        const glm::ivec2 b = to_grid(socket->get_end(), vformat("socket %d end", socket_id));
+        ERR_FAIL_COND_V_MSG(a == b, std::nullopt,
+                            vformat("RWRoomPrefab %d: socket %d has zero length on the grid.", id_, socket_id));
         ERR_FAIL_COND_V_MSG(
             !segment_on_outline(outline, a, b), std::nullopt,
-            vformat("RWRoomPrefab %d: socket %d does not lie on a single outline edge.", id_, socket_id));
+            vformat("RWRoomPrefab %d: socket %d does not lie on a single outline edge on the grid.", id_, socket_id));
 
         sockets.push_back({rw::SocketPrefab::Id{static_cast<uint32_t>(socket_id)}, a, b});
     }
@@ -122,8 +130,7 @@ void RWRoomPrefab::_bind_methods() {
     RW_BIND_PROPERTY(RWRoomPrefab, Variant::INT, id, PROPERTY_HINT_RANGE, vformat("0,%d,1", rw::gd::MAX_CORE_ID));
     RW_BIND_ENUM_PROPERTY(RWRoomPrefab, rw::RoomRole, role);
     RW_BIND_FLAGS_PROPERTY(RWRoomPrefab, rw::RoomTransform, support_transformations);
-    RW_BIND_PROPERTY(RWRoomPrefab, Variant::ARRAY, outline, PROPERTY_HINT_ARRAY_TYPE, "Vector2i");
+    RW_BIND_PROPERTY(RWRoomPrefab, Variant::ARRAY, outline, PROPERTY_HINT_ARRAY_TYPE, "Vector2");
     RW_BIND_PROPERTY(RWRoomPrefab, Variant::ARRAY, sockets, PROPERTY_HINT_ARRAY_TYPE, "RWSocketPrefab");
     RW_BIND_PROPERTY(RWRoomPrefab, Variant::OBJECT, scene, PROPERTY_HINT_RESOURCE_TYPE, "PackedScene");
-    RW_BIND_PROPERTY(RWRoomPrefab, Variant::FLOAT, cell_size, PROPERTY_HINT_RANGE, "0.001,1000,0.001,or_greater");
 }

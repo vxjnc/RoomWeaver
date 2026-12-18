@@ -4,7 +4,7 @@
 
 #include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/classes/resource.hpp>
-#include <godot_cpp/variant/rect2i.hpp>
+#include <godot_cpp/variant/rect2.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 
 #include "generation/models/room/room_role.hpp"
@@ -14,7 +14,7 @@
 #include "godot/utils/enum_type.hpp"
 #include "godot/utils/property_utils.hpp"
 
-// A generated dungeon: rooms and the corridors between them. Coordinates are in grid cells.
+// A generated dungeon: rooms and the corridors between them. Coordinates are in scene units (pixels).
 class RWLayout : public godot::Resource {
     GDCLASS(RWLayout, godot::Resource)
 
@@ -22,10 +22,10 @@ public:
     RW_ACCESSORS(godot::TypedArray<RWPlacedRoom>, rooms)
     RW_ACCESSORS(godot::TypedArray<RWPlacedConnection>, connections)
 
-    // Bounding box of all rooms and corridors.
-    RW_ACCESSORS(godot::Rect2i, bounds)
+    // Bounding box of all rooms and corridors, in scene units.
+    RW_ACCESSORS(godot::Rect2, bounds)
 
-    // Cell size of the prefabs, in scene units.
+    // Size of one grid cell in scene units
     double get_cell_size() const { return cell_size_; }
     void set_cell_size(double value) { cell_size_ = value; }
 

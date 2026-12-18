@@ -186,8 +186,7 @@ namespace rw {
 
     GenLayout extend_layout(GenLayout layout, const GenRoom& room, std::span<const GenConnection> connections) {
         layout.rooms.push_back(room);
-        layout.connections.insert(layout.connections.end(), connections.begin(), connections.end());
-
+        layout.connections.append_range(connections);
         return layout;
     }
 

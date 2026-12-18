@@ -80,7 +80,7 @@ func _instantiate_rooms(
 
 func _draw_corridors(layout: RWLayout, parent: Node2D) -> void:
     for connection in layout.connections:
-        var points := _scaled_points(connection.outline, layout.cell_size)
+        var points := connection.outline
 
         if points.size() < 3:
             continue
@@ -103,18 +103,7 @@ func _draw_room_sockets(parent: Node2D) -> void:
         outline.show()
 
 
-func _scaled_points(points: PackedVector2Array, cell_size: float) -> PackedVector2Array:
-    var result := PackedVector2Array()
-    for point in points:
-        result.append(point * cell_size)
-    return result
-
-
 func _center_camera(layout: RWLayout) -> void:
     if _camera == null:
         return
-
-    var bounds: Rect2i = layout.bounds
-    var center := (Vector2(bounds.position) + Vector2(bounds.size) * 0.5) * layout.cell_size
-
-    _camera.global_position = to_global(center)
+    _camera.global_position = to_global(layout.bounds.get_center())

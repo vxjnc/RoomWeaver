@@ -6,18 +6,22 @@
 #include "generation/generator/search/search.hpp"
 #include "godot/utils/property_utils.hpp"
 
-// Generator parameters.
+// Generator parameters. Distances are in scene units (pixels); the generator converts them to grid cells with
+// grid_cell_size. The other defaults come from the core structs.
 class RWGeneratorConfig : public godot::Resource {
     GDCLASS(RWGeneratorConfig, godot::Resource)
 
 public:
-    // Corridor
-    RW_FIELD_ACCESSORS(int, corridor_min_length, config_.min_corridor_length)
-    RW_FIELD_ACCESSORS(int, corridor_max_length, config_.max_corridor_length)
-    RW_FIELD_ACCESSORS(int, corridor_width, config_.corridor_width)
+    // Grid: the size of one cell, in pixels.
+    RW_FIELD_ACCESSORS(double, grid_cell_size, cell_size_)
 
-    // Room
-    RW_FIELD_ACCESSORS(int, room_min_distance, config_.min_room_distance)
+    // Corridor, in pixels
+    RW_FIELD_ACCESSORS(double, corridor_min_length, corridor_min_length_)
+    RW_FIELD_ACCESSORS(double, corridor_max_length, corridor_max_length_)
+    RW_FIELD_ACCESSORS(double, corridor_width, corridor_width_)
+
+    // Room, in pixels
+    RW_FIELD_ACCESSORS(double, room_min_distance, room_min_distance_)
 
     // Search
     RW_FIELD_ACCESSORS(int, search_max_tree_size, config_.max_tree_size)
@@ -42,13 +46,24 @@ public:
     double get_limits_time_limit_seconds() const;
     void set_limits_time_limit_seconds(double seconds);
 
-    [[nodiscard]] const rw::GeneratorConfig& core_config() const { return config_; }
+    // The core config with the distances converted to cells (rounded to the nearest cell; a value that is not a whole
+    // number of cells is reported).
+    [[nodiscard]] rw::GeneratorConfig to_core() const;
+
     [[nodiscard]] const rw::SearchLimits& core_limits() const { return limits_; }
 
 protected:
     static void _bind_methods();
 
 private:
+    // Everything except the grid-dependent distances.
     rw::GeneratorConfig config_{};
     rw::SearchLimits limits_{};
+
+    // The distances start as the core defaults, read as pixels.
+    double cell_size_ = 1.0;
+    double corridor_min_length_ = config_.min_corridor_length;
+    double corridor_max_length_ = config_.max_corridor_length;
+    double corridor_width_ = config_.corridor_width;
+    double room_min_distance_ = config_.min_room_distance;
 };

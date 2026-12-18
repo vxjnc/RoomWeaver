@@ -13,10 +13,11 @@
 [ext_resource type="Script" uid="uid://cfuva7xlmc7xj" path="res://scripts/layout_renderer.gd" id="10_v40a1"]
 
 [sub_resource type="RWGeneratorConfig" id="RWGeneratorConfig_8lvy3"]
-corridor_min_length = 4
-corridor_max_length = 12
-corridor_width = 6
-room_min_distance = 4
+grid_cell_size = 5.0
+corridor_min_length = 30.0
+corridor_max_length = 80.0
+corridor_width = 30.0
+room_min_distance = 30.0
 
 [node name="Example" type="Node2D" unique_id=896595786]
 script = ExtResource("1_jdh55")
