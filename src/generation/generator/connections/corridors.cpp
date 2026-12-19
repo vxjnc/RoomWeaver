@@ -173,12 +173,12 @@ namespace rw {
         }
 
         Chooser chooser{.groups = groups};
-
         if (!chooser.search(0)) {
             return std::nullopt;
         }
 
         GenLayout result{layout.rooms, std::move(fixed)};
+        result.connections.reserve(chooser.chosen.size());
         for (const Option* option : chooser.chosen) {
             result.connections.push_back(option->connection);
         }

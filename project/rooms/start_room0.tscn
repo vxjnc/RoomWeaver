@@ -10,8 +10,12 @@ polygon = PackedVector2Array(-50, -50, 50, -50, 50, 50, -50, 50)
 
 [node name="Sockets" type="Node2D" parent="." unique_id=1506275093]
 
-[node name="RWSocketTop" type="RWRoomSocket" parent="Sockets" unique_id=1743582673]
-points = PackedVector2Array(-40, -50, 40, -50)
+[node name="RWSocketTop1" type="RWRoomSocket" parent="Sockets" unique_id=1743582673]
+points = PackedVector2Array(-40, -50, -5, -50)
+width = 1.0
+
+[node name="RWSocketTop2" type="RWRoomSocket" parent="Sockets" unique_id=426708651]
+points = PackedVector2Array(5, -50, 40, -50)
 width = 1.0
 
 [node name="RWSocketRight" type="RWRoomSocket" parent="Sockets" unique_id=1328308051]

@@ -80,7 +80,7 @@ namespace rw {
     ConfigSpaceBuilder::ConfigSpaceBuilder(int min_corridor_length, int max_corridor_length, int corridor_width)
         : min_corridor_length_(min_corridor_length), max_corridor_length_(max_corridor_length),
           corridor_width_(corridor_width) {
-        ASSERT(min_corridor_length >= 1, "Minimum corridor length must be at least 1");
+        ASSERT(min_corridor_length >= 0, "Minimum corridor length must be non-negative");
         ASSERT(min_corridor_length <= max_corridor_length,
                "Minimum corridor length must not exceed maximum corridor length");
         ASSERT(corridor_width >= 1, "Corridor width must be at least 1");
@@ -149,7 +149,7 @@ namespace rw {
     }
 
     ConfigSpace ConfigSpaceBuilder::build(const RoomGeometry& a, const RoomGeometry& b) const {
-        auto links = raw_links(a, b);
+        ConfigSpace links = raw_links(a, b);
 
         const Rect2i bounds_a = Rect2i::bounding(a.outline());
         const Rect2i bounds_b = Rect2i::bounding(b.outline());
@@ -228,6 +228,8 @@ namespace rw {
             const auto& entries = satisfied.at(position);
 
             Candidate candidate{.position = position, .satisfied = {}, .group = 0};
+            candidate.satisfied.reserve(entries.size());
+
             std::vector<int> key;
 
             for (const Satisfied& entry : entries) {
