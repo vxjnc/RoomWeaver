@@ -1,4 +1,3 @@
-
 name: Release
 
 on:
@@ -45,6 +44,33 @@ jobs:
             [ -f "${f#./}" ] || { echo "MISSING: $f"; missing=1; }
           done < <(grep -oP '= "\K\./[^"]+' room_weaver.gdextension)
           exit $missing
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Generate C# wrappers
+        env:
+          GODOT_VERSION: "4.8"
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+          unzip -q godot.zip
+          export GODOT_BIN="$PWD/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
+
+          cat > project/RoomWeaverExample.csproj <<EOF
+          <Project Sdk="Godot.NET.Sdk/${GODOT_VERSION}.0">
+            <PropertyGroup>
+              <TargetFramework>net10.0</TargetFramework>
+              <EnableDynamicLoading>true</EnableDynamicLoading>
+            </PropertyGroup>
+          </Project>
+          EOF
+
+          "$GODOT_BIN" --headless --path project --import || true
+
+          bash project/addons/csharp_wrapper_generator_for_gdextension/scripts/generate-wrappers.sh --output=addons/room_weaver/csharp --namespace=RoomWeaver
+
+          test -n "$(ls -A project/addons/room_weaver/csharp)"
 
       - name: Zip
         run: |
